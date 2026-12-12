@@ -453,6 +453,15 @@ def compact_reason(reasons: list[dict]) -> str:
     )
 
 
+def _style_ratio(v: object) -> str:
+    val_num = float(v) if isinstance(v, (int, float, np.number)) else 0.0
+    if val_num >= 20:
+        return "color: #be123c; background-color: #fff1f2;"
+    if val_num >= 10:
+        return "color: #b45309;"
+    return "color: #475569;"
+
+
 def on_preset_change():
     choice = st.session_state.get("preset_choice")
     mapping = {"99.9": 99.9, "99.5": 99.5, "98.5": 98.5, "95.0": 95.0}
@@ -627,14 +636,7 @@ with tab_queue:
                 .map(lambda _: "color: #64748b;", subset=["row", "clock"])
                 .map(lambda _: "color: #0f766e;", subset=["amount"])
                 .map(lambda _: "color: #1d4ed8;", subset=["error"])
-                .map(
-                    lambda v: (
-                        "color: #be123c; background-color: #fff1f2;"
-                        if v >= 20
-                        else ("color: #b45309;" if v >= 10 else "color: #475569;")
-                    ),
-                    subset=["ratio"],
-                )
+                .map(_style_ratio, subset=["ratio"])
                 .map(lambda _: "color: #334155;", subset=["why"])
                 .map(
                     lambda v: (
